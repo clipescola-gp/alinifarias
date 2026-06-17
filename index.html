@@ -838,8 +838,9 @@ async function confirmar(){
   try{
     var r=await fetch(wa,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     var resp=await r.json().catch(function(){return{};});
-    if(!resp||resp.success===false||resp.status==='error'){
-      er.textContent=resp.error||'Erro ao agendar. Tente novamente.';
+    // Trata: HTTP não-2xx, success===false explícito, ou body vazio num erro
+    if(!r.ok||!resp||resp.success===false||resp.status==='error'){
+      er.textContent=resp.error||'Não foi possível confirmar o agendamento. Tente novamente ou entre em contato.';
       er.style.display='block';_submitting=false;btn.disabled=false;btn.textContent='Confirmar agendamento';return;
     }
     showPub('succ');
